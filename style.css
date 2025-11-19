@@ -1,0 +1,353 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7fa;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    background-color: #007bff; /* Azul primario */
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Estilos de Formulario Comunes */
+input[type="text"], 
+input[type="number"], 
+input[type="date"], 
+select {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0 15px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus, select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra al enfocar */
+}
+
+/* Estilo para la fecha de nacimiento */
+input[type="date"] {
+    appearance: none; 
+    -webkit-appearance: none;
+    background-color: #e9f5ff; 
+    color: #333;
+    font-weight: 500;
+    padding: 10px;
+    border: 2px solid #007bff;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    color: #007bff;
+    opacity: 0.8;
+    cursor: pointer;
+    font-size: 1.1em;
+}
+
+/* Estilos de Botones */
+button {
+    background-color: #28a745; /* Verde para acciones */
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #1e7e34;
+}
+
+/* Estilo para botones de edición/secundarios */
+.btn-secondary {
+    background-color: #6c757d; /* Gris */
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-success {
+    background-color: #007bff; /* Azul para edición/guardar cambios */
+}
+
+.btn-success:hover {
+    background-color: #0056b3;
+}
+
+/* --- Navegación Principal (Tabs) --- */
+.tabs-nav {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0; 
+}
+
+.tabs-nav button {
+    background-color: #e9ecef;
+    color: #333;
+    padding: 15px 25px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+    border-radius: 8px 8px 0 0;
+    margin: 0 2px;
+    font-weight: 500;
+}
+
+.tabs-nav button.active {
+    background-color: white;
+    color: #007bff;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+    font-weight: bold;
+}
+
+/* Contenido de Pestañas */
+.tab-content {
+    display: none;
+    border-top-left-radius: 0; 
+}
+
+.active-content {
+    display: block;
+}
+
+/* --- ESTILOS ESPECÍFICOS DE LA APLICACIÓN --- */
+
+/* Estilo para alinear info y botón en la misma fila */
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.paciente-item {
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    background-color: #fff;
+    transition: box-shadow 0.3s;
+}
+
+.paciente-item h4 {
+    margin-top: 0;
+    color: #007bff;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 5px;
+}
+
+.btn-historial {
+    background-color: #007bff; 
+    padding: 10px 15px;
+}
+
+.btn-historial:hover {
+    background-color: #0056b3;
+}
+
+/* Código de color para el riesgo */
+.riesgo-bajo { color: #28a745; font-weight: bold; }       /* Verde */
+.riesgo-moderado { color: #ffc107; font-weight: bold; }    /* Amarillo/Naranja */
+.riesgo-alto { color: #dc3545; font-weight: bold; }      /* Rojo */
+
+/* Estilo de los nuevos formularios (Crear/Editar) */
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+.form-row .form-group {
+    flex: 1;
+}
+
+/* --- ESTILOS DEL MODAL (Historial) --- */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4); 
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: auto;
+    padding: 30px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 600px; 
+    border-radius: 10px;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+    position: relative;
+    animation-name: animatetop;
+    animation-duration: 0.4s;
+}
+
+@keyframes animatetop {
+    from {top: -300px; opacity: 0}
+    to {top: 0; opacity: 1}
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+.modal-content th, .modal-content td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+.modal-content th {
+    background-color: #f2f2f2;
+    color: #333;
+}
+
+.modal-footer {
+    text-align: right;
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+
+
+/* --- ESTILOS DE ALERTAS TEMPORALES (custom-alert) --- */
+
+.custom-alert {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 5px;
+    color: white;
+    font-weight: bold;
+    z-index: 2000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    animation: fadein 0.5s, fadeout 0.5s 4.5s;
+}
+
+.custom-alert-success {
+    background-color: #28a745; 
+}
+
+.custom-alert-error {
+    background-color: #dc3545; 
+}
+
+@keyframes fadein {
+    from {right: -100px; opacity: 0;}
+    to {right: 20px; opacity: 1;}
+}
+
+@keyframes fadeout {
+    from {opacity: 1;}
+    to {opacity: 0;}
+}
+
+/* --- ESTILOS DE SUB-PESTAÑAS (MOVIDOS DEL HTML) --- */
+
+.sub-tabs-nav {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ddd;
+}
+.sub-tab-button {
+    padding: 10px 15px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #333;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s ease;
+}
+.sub-tab-button:hover:not(.active) {
+    background-color: #f0f0f0;
+}
+.sub-tab-button.active {
+    color: #007bff; /* Usamos azul primario para las sub-pestañas */
+    border-bottom: 2px solid #007bff;
+    background-color: #fff;
+    font-weight: 600;
+}
+.sub-tab-content {
+    display: none;
+}
+.active-sub-content {
+    display: block;
+}
+
+/* Estilos para el formulario de búsqueda */
+.search-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+.search-card .form-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end; 
+}
+.search-card .form-group {
+    flex-grow: 1;
+}
+/* Ocultar elementos */
+.hidden {
+    display: none !important;
+}
+#nombre-paciente-edicion {
+    color: #007bff;
+    font-weight: bold;
+}
+.text-center {
+    text-align: center;
+}
+.section-description {
+    font-style: italic;
+    color: #6c757d;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}

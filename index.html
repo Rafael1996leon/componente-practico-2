@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma WEB de Evaluación de Riesgo de Caídas</title>
+    <!-- RUTA CORREGIDA para CSS -->
+    <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>Evaluación de Riesgo de Caídas - Tinetti Simplificado (60+)</h1>
+        </header>
+
+        <nav class="tabs-nav">
+            <!-- Botones de pestaña principal usan data-tab-id -->
+            <button class="tab-button active" data-tab-id="dashboard">Dashboard / Resumen</button>
+            <button class="tab-button" data-tab-id="gestion-pacientes">Gestión de Pacientes</button>
+            <button class="tab-button" data-tab-id="registro-evaluacion">Registro Evaluación</button>
+        </nav>
+
+        <main class="content-container">
+            
+            <!-- ============================================== -->
+            <!-- PESTAÑA 1: DASHBOARD (LISTA DE PACIENTES Y RIESGO) -->
+            <!-- ============================================== -->
+            <div id="dashboard" class="tab-content active-content card">
+                <h2>Dashboard de Riesgo de Caídas</h2>
+                <p class="section-description">Resumen de todos los pacientes registrados, ordenados por nivel de riesgo (Alto, Moderado, Bajo). Presione 'Historial' para ver todas sus evaluaciones.</p>
+                <div id="lista-pacientes" class="list-container">
+                    <!-- Los pacientes se renderizarán aquí por JavaScript -->
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- PESTAÑA 2: GESTIÓN DE PACIENTES (CREAR/EDITAR) -->
+            <!-- ============================================== -->
+            <div id="gestion-pacientes" class="tab-content card">
+                <h2>Gestión de Pacientes</h2>
+
+                <nav class="sub-tabs-nav">
+                    <!-- Botones de sub-pestaña usan data-sub-tab-id -->
+                    <button class="sub-tab-button active" data-sub-tab-id="crear-paciente-view">Crear Paciente</button>
+                    <button class="sub-tab-button" data-sub-tab-id="editar-paciente-view">Editar Paciente</button>
+                </nav>
+
+                <!-- SUB-PESTAÑA 2.1: CREAR PACIENTE (Formulario de Registro) -->
+                <div id="crear-paciente-view" class="sub-tab-content active-sub-content">
+                    <p class="section-description">Rellene el formulario para registrar un nuevo paciente. Solo se admiten personas de 60 años o más.</p>
+                    <form id="form-paciente" class="form-card">
+                        <h3 class="form-title">Datos del Nuevo Paciente</h3>
+
+                        <div class="form-group">
+                            <label for="cedula">Cédula (10 dígitos):</label>
+                            <!-- Validación numérica estricta -->
+                            <input type="text" id="cedula" name="cedula" required pattern="\d{10}" maxlength="10" 
+                                   onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nombre">Nombre:</label>
+                                <!-- Validación alfabética estricta (letras, acentos, espacios) -->
+                                <input type="text" id="nombre" name="nombre" required 
+                                       onkeypress="return (event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || event.charCode === 32 || (event.charCode >= 192 && event.charCode <= 255)">
+                            </div>
+                            <div class="form-group">
+                                <label for="apellido">Apellido:</label>
+                                <!-- Validación alfabética estricta (letras, acentos, espacios) -->
+                                <input type="text" id="apellido" name="apellido" required
+                                       onkeypress="return (event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || event.charCode === 32 || (event.charCode >= 192 && event.charCode <= 255)">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fecha_nacimiento">Fecha de Nacimiento:</label>
+                                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono (opcional, 10 dígitos):</label>
+                                <!-- Validación numérica estricta -->
+                                <input type="text" id="telefono" name="telefono" pattern="\d{10}" maxlength="10"
+                                       onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="direccion">Dirección:</label>
+                            <input type="text" id="direccion" name="direccion" required>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Registrar Paciente</button>
+                    </form>
+                </div>
+
+                <!-- SUB-PESTAÑA 2.2: EDITAR PACIENTE (Búsqueda y Formulario de Edición) -->
+                <div id="editar-paciente-view" class="sub-tab-content">
+                    <p class="section-description">Busque un paciente por su número de cédula para cargar sus datos y editarlos. Los cambios se aplicarán inmediatamente en la base de datos.</p>
+                    
+                    <div class="form-card search-card">
+                        <h3 class="form-title">Buscar Paciente por Cédula</h3>
+                        <div class="form-row">
+                            <div class="form-group flex-grow">
+                                <label for="search-cedula">Cédula (10 dígitos):</label>
+                                <input type="text" id="search-cedula" required pattern="\d{10}" maxlength="10"
+                                       onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                            </div>
+                            <button id="btn-buscar-paciente" class="btn-secondary">Buscar</button>
+                        </div>
+                    </div>
+
+                    <!-- FORMULARIO DE EDICIÓN (Se oculta y muestra con JS) -->
+                    <form id="form-edicion" class="form-card hidden">
+                        <h3 class="form-title">Editar Datos del Paciente <span id="nombre-paciente-edicion"></span></h3>
+                        <input type="hidden" id="edicion-id" name="id">
+
+                        <div class="form-group">
+                            <label for="edicion-cedula">Cédula (10 dígitos):</label>
+                            <input type="text" id="edicion-cedula" name="cedula" required pattern="\d{10}" maxlength="10"
+                                   onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edicion-nombre">Nombre:</label>
+                                <input type="text" id="edicion-nombre" name="nombre" required
+                                       onkeypress="return (event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || event.charCode === 32 || (event.charCode >= 192 && event.charCode <= 255)">
+                            </div>
+                            <div class="form-group">
+                                <label for="edicion-apellido">Apellido:</label>
+                                <input type="text" id="edicion-apellido" name="apellido" required
+                                       onkeypress="return (event.charCode >= 65 && event.charCode <= 90) || (event.charCode >= 97 && event.charCode <= 122) || event.charCode === 32 || (event.charCode >= 192 && event.charCode <= 255)">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edicion-fecha_nacimiento">Fecha de Nacimiento:</label>
+                                <input type="date" id="edicion-fecha_nacimiento" name="fecha_nacimiento" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edicion-telefono">Teléfono (opcional, 10 dígitos):</label>
+                                <input type="text" id="edicion-telefono" name="telefono" pattern="\d{10}" maxlength="10"
+                                       onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="edicion-direccion">Dirección:</label>
+                            <input type="text" id="edicion-direccion" name="direccion" required>
+                        </div>
+
+                        <button type="submit" class="btn-success">Guardar Cambios</button>
+                    </form>
+                    
+                    <p id="mensaje-edicion" class="riesgo-bajo text-center">Use la barra de búsqueda para encontrar un paciente.</p>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- PESTAÑA 3: REGISTRO DE EVALUACIÓN -->
+            <!-- ============================================== -->
+            <div id="registro-evaluacion" class="tab-content card">
+                <h2>Registro de Evaluación Tinetti Simplificado</h2>
+                <p class="section-description">Seleccione un paciente y registre los puntajes de la evaluación de equilibrio y marcha. El puntaje máximo es 8.</p>
+                
+                <form id="form-evaluacion" class="form-card">
+                    <div class="form-group">
+                        <label for="select-paciente">Paciente a evaluar:</label>
+                        <select id="select-paciente" required>
+                            <option value="">-- Seleccione --</option>
+                            <!-- Opciones cargadas por JS -->
+                        </select>
+                    </div>
+
+                    <h3 class="form-title">Puntajes de la Evaluación (0-2 por ítem)</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eval-equilibrio-sentado">Equilibrio Sentado:</label>
+                            <input type="number" class="tinetti-score" id="eval-equilibrio-sentado" min="0" max="2" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eval-levantarse">Levantarse:</label>
+                            <input type="number" class="tinetti-score" id="eval-levantarse" min="0" max="2" value="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eval-marcha-inicio">Inicio de la Marcha:</label>
+                            <input type="number" class="tinetti-score" id="eval-marcha-inicio" min="0" max="2" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eval-marcha-paso">Simetría/Continuidad del Paso:</label>
+                            <input type="number" class="tinetti-score" id="eval-marcha-paso" min="0" max="2" value="0" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Registrar Evaluación</button>
+                </form>
+            </div>
+
+        </main>
+
+        <!-- Modal para Historial de Evaluaciones (Permanece) -->
+        <div id="historial-modal" class="modal">
+            <div class="modal-content">
+                <!-- Se adjunta el listener de cierre en JS -->
+                <span class="close-button" data-close-modal="historial-modal">&times;</span> 
+                <h3 id="historial-modal-title">Historial de Evaluaciones</h3>
+                <div id="historial-modal-content" class="historial-list">
+                    <!-- Contenido de historial aquí -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RUTA CORREGIDA para JS -->
+    <script src="script.js"></script>
+</body>
+</html>
